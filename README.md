@@ -2,7 +2,7 @@
 
 A bright, mobile-friendly weather page for December 17, 2026, 5 PM EST at Cinco Farm, 18850 SW 232 Street, Miami, Florida. Intended address: https://howpomp.github.io/isamar/
 
-Publish with GitHub Pages from `main`, root directory. No build or dependencies are required. `index.html` contains the complete page.
+In repository Settings → Pages, select **GitHub Actions** as the deployment source. The included workflow publishes the site after updating the weather backup. No application dependencies are required. `index.html` contains the complete page.
 
 The page requests NWS grid forecasts, hourly narrative forecasts, KTMB observations, and venue-specific active alerts. If direct access fails, `weather.json` is a timestamped backup refreshed by GitHub Actions approximately every 15 minutes through the event. Workflow delays are possible. Never interpret missing data as a dry forecast or an all-clear. The updater stops downloading after midnight EST following the wedding.
 
