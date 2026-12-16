@@ -21,6 +21,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Fetch NWS grids, airport conditions, and alerts
         run: python3 scripts/update-weather.py
       - name: Save updated public weather data
