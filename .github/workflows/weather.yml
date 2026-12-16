@@ -1,0 +1,51 @@
+name: Refresh and publish wedding weather
+on:
+  push:
+    branches: [main]
+    paths: [index.html, scripts/update-weather.py, .github/workflows/weather.yml]
+  workflow_dispatch:
+  schedule:
+    - cron: '*/15 * 16-18 12 *'
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: wedding-weather-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch NWS grids, airport conditions, and alerts
+        run: python3 scripts/update-weather.py
+      - name: Save updated public weather data
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if [ -f weather.json ]; then
+            git add weather.json
+            if ! git diff --cached --quiet; then
+              git commit -m 'Refresh wedding weather data'
+              git push
+            fi
+          fi
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Prepare website
+        run: |
+          mkdir -p _site
+          cp index.html _site/
+          if [ -f weather.json ]; then cp weather.json _site/; fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Publish website
+        id: deployment
+        uses: actions/deploy-pages@v4
